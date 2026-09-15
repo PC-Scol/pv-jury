@@ -65,6 +65,8 @@ class RebuildApp extends Application {
               $channel->charge($file);
               return true;
             } catch (Exception $e) {
+              # renommer le fichier pour ne pas le traiter à nouveau
+              rename($file, "$file.error");
               msg::error($e->getMessage());
               return false;
             }
