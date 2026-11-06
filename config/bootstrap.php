@@ -39,6 +39,7 @@ class bootstrap {
     config::add(cdefaults::class);
     config::add(new ArrayConfig(["app" => [
       "url" => getenv("BASE_URL"),
+      "visibility" => env::vn("VISIBILITY", "all"),
     ]]));
     config::add(new EnvConfig());
     config::add(cprod::class, config::PROD);
