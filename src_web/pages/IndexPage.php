@@ -7,6 +7,7 @@ use nulib\cl;
 use nulib\file\web\Upload;
 use nulib\web\uploads;
 use nur\authz;
+use nur\config;
 use nur\v\al;
 use nur\v\bs3\fo\Form;
 use nur\v\bs3\fo\FormInline;
@@ -56,55 +57,61 @@ class IndexPage extends APvPage {
         al::error($e->getMessage());
       }
     } else {
+      $visibility = config::k("visibility");
+
       $pvChannel = pvs::channel();
       $codUsr = authz::get()->getUsername();
       $mineCol = "iif(cod_usr = '$codUsr', 0, 1)";
 
-      $usrs = cl::all($pvChannel->db()->all([
-        "select distinct",
-        "cols" => [
-          "cod_usr" => "coalesce(cod_usr, '')",
-          "lib_usr",
-          "mine" => $mineCol,
-        ],
-        "from" => $pvChannel->getTableName(),
-        "order by" => "mine, lib_usr",
-      ]));
-      $usrs[] = [
-        "cod_usr" => "-ALL-",
-        "lib_usr" => "(tout le monde)",
-      ];
-      $usrfo = $this->usrfo = new FormInline([
-        "schema" => [
-          "sel_usr" => ["?string"],
-        ],
-        "params" => [
-          "sel_usr" => [
-            "control" => "select",
-            "label" => "Afficher les fichiers importés par",
-            "items" => $usrs,
-            "item_value_key" => "cod_usr",
-            "item_text_func" => function($usr) {
-              $codUsr = $usr["cod_usr"];
-              $libUsr = $usr["lib_usr"];
-              if ($codUsr === "-ALL-") {
-                return $libUsr;
-              } elseif ($codUsr === "INCONNU" || !$libUsr) {
-                return $codUsr;
-              } else {
-                return "$libUsr ($codUsr)";
-              }
-            },
-            "default" => cl::first($usrs)["cod_usr"],
+      if ($visibility !== "self") {
+        $usrs = cl::all($pvChannel->db()->all([
+          "select distinct",
+          "cols" => [
+            "cod_usr" => "coalesce(cod_usr, '')",
+            "lib_usr",
+            "mine" => $mineCol,
           ],
-        ],
-        "autoadd_submit" => false,
-        "autoload_params" => true,
-      ]);
-      $this->addPlugin(new autosubmitSelectPlugin("#sel_usr"));
+          "from" => $pvChannel->getTableName(),
+          "order by" => "mine, lib_usr",
+        ]));
+        $usrs[] = [
+          "cod_usr" => "-ALL-",
+          "lib_usr" => "(tout le monde)",
+        ];
+        $usrfo = $this->usrfo = new FormInline([
+          "schema" => [
+            "sel_usr" => ["?string"],
+          ],
+          "params" => [
+            "sel_usr" => [
+              "control" => "select",
+              "label" => "Afficher les fichiers importés par",
+              "items" => $usrs,
+              "item_value_key" => "cod_usr",
+              "item_text_func" => function($usr) {
+                $codUsr = $usr["cod_usr"];
+                $libUsr = $usr["lib_usr"];
+                if ($codUsr === "-ALL-") {
+                  return $libUsr;
+                } elseif ($codUsr === "INCONNU" || !$libUsr) {
+                  return $codUsr;
+                } else {
+                  return "$libUsr ($codUsr)";
+                }
+              },
+              "default" => cl::first($usrs)["cod_usr"],
+            ],
+          ],
+          "autoadd_submit" => false,
+          "autoload_params" => true,
+        ]);
+        $this->addPlugin(new autosubmitSelectPlugin("#sel_usr"));
 
-      $selUsr = $usrfo->get("sel_usr", false);
-      if ($selUsr === "-ALL-") $selUsr = false;
+        $selUsr = $usrfo->get("sel_usr", false);
+        if ($selUsr === "-ALL-") $selUsr = false;
+      } else {
+        $selUsr = $codUsr;
+      }
 
       $this->pvCount = $pvChannel->count();
       $this->selUsr = $selUsr;
@@ -127,8 +134,8 @@ class IndexPage extends APvPage {
   /** @var Upload */
   protected $file;
 
-  /** @var Form */
-  protected $usrfo;
+  /** @var Form|null */
+  protected $usrfo = null;
 
   /** @var int */
   protected $pvCount;
@@ -169,7 +176,9 @@ class IndexPage extends APvPage {
       ly::row(["class" => "gap-row"]);
       ly::col(12);
       vo::p("Vous pouvez aussi sélectionner un PV dans la liste des fichiers qui ont déjà été importés");
-      $this->usrfo->print();
+      if ($this->usrfo !== null) {
+        $this->usrfo->print();
+      }
 
       $cols = ["name", null, "title", "date"];
       $headers = ["Nom", "Action", "Type", "Date édition"];

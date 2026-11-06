@@ -1,3 +1,7 @@
+## Release 0.15.0 du 06/11/2026-11:10
+
+* `8ba8bee` possibilité de n'afficher que les PVs de l'agent connecté
+
 ## Release 0.14.2 du 15/09/2026-07:24
 
 * `c8f185a` ne pas lancer rebuild au démarrage (temporaire)
