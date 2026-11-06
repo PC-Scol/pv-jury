@@ -73,6 +73,21 @@ cp ~/path/to/monlogo public/logo.png
 
 L'image DOIT avoir une hauteur de 50 pixel. La largeur importe peu.
 
+## Modifications d'ordre fonctionnel
+
+Par défaut, tout le monde peut accéder aux PVs déposés par tout le monde. Si
+vous souhaitez que chaque agent ne puisse voir que ses propres PVs, il faut
+faire les modifications suivantes dans le fichier `.env`
+~~~sh
+VISIBILITY=self
+~~~
+(ajouter la ligne si elle n'existe pas déjà)
+
+Ensuite relancer le serveur avec la commande suivante:
+~~~sh
+./start -r
+~~~
+
 ## Mettre l'application en production
 
 La configuration par défaut n'est appropriée que pour le développement.
@@ -204,6 +219,5 @@ Puis relancez le serveur
 ~~~sh
 ./start -r
 ~~~
-
 
 -*- coding: utf-8 mode: markdown -*- vim:sw=4:sts=4:et:ai:si:sta:fenc=utf-8:noeol:binary
